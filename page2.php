@@ -1,9 +1,8 @@
 <?php
-// Змінні PHP для цієї сторінки
+// Змінні PHP для сторінки
 $x = "Вітаємо на сторінці 2";
 $y = "Тут показано змінну Y зі сторінки 2";
 
-// Масив текстів з кількома абзацами
 $texts = [
     "block2" => [
         "Блок 2 (сторінка 2). Це перший абзац тексту.",
@@ -20,7 +19,7 @@ $texts = [
     ],
     "block5" => [
         "Блок 5. Основна інформація на сторінці 2.",
-        "Другий абзац для блоку 5."
+        "Тут буде карусель зі збережених слайдів."
     ],
     "block6" => [
         "Блок 6. Тут можна розмістити додаткові відомості.",
@@ -28,7 +27,6 @@ $texts = [
     ]
 ];
 
-// Меню (однакове для всіх сторінок)
 $menu = [
     "index.php" => "Головна",
     "page2.php" => "Сторінка 2",
@@ -46,10 +44,11 @@ $menu = [
 </head>
 <body>
 <div class="container">
+
     <!-- X -->
     <div class="block x"><span class="white-box"><?= $x ?></span></div>
 
-    <!-- Блок 1 = меню -->
+    <!-- Меню -->
     <div class="block block1">
         <h3>Меню</h3>
         <ul>
@@ -78,21 +77,90 @@ $menu = [
         <?php endforeach; ?>
     </div>
 
+    <!-- Центральний блок з каруселлю -->
     <div class="block block5">
-        <?php foreach($texts["block5"] as $p): ?>
-            <p><?= $p ?></p>
-        <?php endforeach; ?>
+        <h3>Карусель із сервера (без фреймворків)</h3>
+        <div id="carouselContainer"></div>
 
-        <p><img src="photo_2024-09-20_15-13-27.jpg" alt="Малюнок" width="150"></p>
-        <p><a href="https://www.wikipedia.org">Перейти на Wikipedia</a></p>
+        <script>
+        async function loadCarousel() {
+            const res = await fetch('load.php');
+            const data = await res.json();
+            const container = document.getElementById('carouselContainer');
+            container.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                container.innerHTML = "<p>Немає збережених слайдів.</p>";
+                return;
+            }
+
+            // Створюємо структуру каруселі
+            const carousel = document.createElement('div');
+            carousel.className = 'carousel';
+            const slides = [];
+
+            data.forEach((slideData, i) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.style.background = slideData.color;
+                slide.textContent = slideData.text;
+                if (i === 0) slide.classList.add('active');
+                carousel.appendChild(slide);
+                slides.push(slide);
+            });
+
+            container.appendChild(carousel);
+
+            // Автоматична зміна слайдів
+            let current = 0;
+            setInterval(() => {
+                slides[current].classList.remove('active');
+                current = (current + 1) % slides.length;
+                slides[current].classList.add('active');
+            }, 3000);
+        }
+
+        loadCarousel();
+        setInterval(loadCarousel, 10000); // оновлення даних з сервера раз на 10 секунд
+        </script>
+
+        <style>
+        .carousel {
+            position: relative;
+            width: 400px;
+            height: 200px;
+            overflow: hidden;
+            border: 2px solid #000;
+            margin: 10px 0;
+        }
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .slide.active {
+            opacity: 1;
+        }
+        </style>
     </div>
 
+    <!-- Блок 6 -->
     <div class="block block6">
         <?php foreach($texts["block6"] as $p): ?>
             <p><?= $p ?></p>
         <?php endforeach; ?>
         <span class="white-box"><?= $y ?></span>
     </div>
+
 </div>
 </body>
 </html>
